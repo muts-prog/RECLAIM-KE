@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - Kenya Aflatoxin Early Warning System</title>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Shared site styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body data-page="data">
+
+    <!-- Shared header/nav/footer are injected by js/common.js -->
+    <div id="site-header"></div>
+    <div id="site-nav"></div>
+
+    <main>
+        <div class="container">
+            <div class="page-content">
+                <div id="loginForm" class="login-card card">
+                    <h2 class="card-title">
+                        <i class="fas fa-lock" style="color: #10b981;"></i>
+                        Secure Login
+                    </h2>
+                    <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                        Access restricted to authorized personnel only
+                    </p>
+                    <form id="authForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="username" class="form-input" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="password" class="form-input" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Sign In
+                        </button>
+                    </form>                    
+                </div>
+
+                <div id="dataManagement" class="hidden">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i class="fas fa-database" style="color: #10b981;"></i>
+                            Data Management Portal
+                        </h2>
+                        <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                            Upload complete surveillance dataset to update dashboard visualizations
+                        </p>
+
+                        <div class="data-format-info">
+                            <h4><i class="fas fa-info-circle"></i> Required CSV Format</h4>
+                            <p style="font-size: 0.875rem; color: #1e40af; margin-top: 0.5rem;">
+                                Your CSV file must include these <strong>required columns in this order</strong> as the first columns:<br>
+                                <code>date</code>, <code>county</code>, <code>aflatoxin</code>, <code>rainfall</code>, <code>temperature</code>
+                            </p>
+                            <p style="font-size: 0.875rem; color: #1e40af; margin-top: 0.5rem;">
+                                <strong>Additional columns are allowed</strong> after the required ones (e.g., soil_pH, humidity, etc.)
+                            </p>
+                            <p style="font-size: 0.75rem; color: #1e40af; margin-top: 0.5rem;">
+                                Example: 2024-01-15,Nairobi,15.5,45.2,28.3,soil_pH_6.5,humidity_65
+                            </p>
+                        </div>
+
+                        <div class="data-format-info" style="background: #fef3c7; border: 1px solid #f59e0b;">
+                            <h4 style="color: #78350f;"><i class="fas fa-clipboard-check"></i> Minimum Metadata Requirements</h4>
+                            <p style="font-size: 0.875rem; color: #92400e; margin-top: 0.5rem;">
+                                All data uploads must include the following minimum metadata:
+                            </p>
+                            <ul style="font-size: 0.875rem; color: #92400e; margin-top: 0.5rem; padding-left: 1.5rem;">
+                                <li><strong>Sample ID:</strong> Unique identifier for each sample</li>
+                                <li><strong>Collection Date:</strong> Date when sample was collected</li>
+                                <li><strong>Location:</strong> GPS coordinates (latitude, longitude)</li>
+                                <li><strong>County:</strong> Administrative county name</li>
+                                <li><strong>Sample Type:</strong> Type of sample (maize, soil, etc.)</li>
+                                <li><strong>Collection Method:</strong> How sample was collected</li>
+                                <li><strong>Laboratory:</strong> Testing laboratory name</li>
+                                <li><strong>Analysis Date:</strong> Date of laboratory analysis</li>
+                                <li><strong>Quality Control Status:</strong> QC verification status</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-shield-alt"></i>
+                            <strong>Data Privacy Notice:</strong> Access to detailed datasets is restricted to authorized stakeholders in compliance with Kenya's Data Protection Act, 2019. All data shared from stakeholders is subject to privacy controls and requires explicit permission for download. Sensitive information will be anonymized to protect farmer identities and proprietary information.
+                        </div>
+
+                        <div class="data-format-info" style="background: #eef2ff; border: 1px solid #6366f1;">
+                            <h4 style="color: #3730a3;"><i class="fab fa-github"></i> Publishing to GitHub (required before upload)</h4>
+                            <p style="font-size: 0.875rem; color: #3730a3; margin-top: 0.5rem;">
+                                This site is hosted on GitHub Pages, which can't run code on its own. Uploading here
+                                commits your CSV straight into the site's repository, which automatically triggers
+                                an R analysis job (GitHub Actions) that recalculates the Dashboard and publishes the
+                                update — usually within about a minute.
+                            </p>
+                            <p style="font-size: 0.8rem; color: #3730a3; margin-top: 0.5rem;">
+                                You'll need a GitHub <strong>Personal Access Token</strong> with
+                                <em>Contents: Read and write</em> access to this one repository. Create one under
+                                GitHub → Settings → Developer settings → Personal access tokens (fine-grained).
+                                Your token is used only in your browser for this one upload — it is never saved or
+                                sent anywhere except GitHub's own API.
+                            </p>
+                            <div class="filter-grid" style="margin-top:0.75rem;">
+                                <div>
+                                    <label class="form-label">Repository (owner/name)</label>
+                                    <input type="text" id="githubRepo" class="form-input" placeholder="e.g. reclaim-ke/dashboard">
+                                </div>
+                                <div>
+                                    <label class="form-label">Personal Access Token</label>
+                                    <input type="password" id="githubToken" class="form-input" placeholder="github_pat_...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileUpload(event)">
+                            <div class="upload-icon"><i class="fas fa-upload"></i></div>
+                            <p style="font-size: 1.125rem; color: #374151; margin-bottom: 0.5rem;">Upload Complete Surveillance Dataset</p>
+                            <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">CSV format with all variables included</p>
+                            <button class="btn btn-primary">
+                                Select CSV File
+                            </button>
+                        </div>
+
+                        <div id="uploadSuccess" class="alert alert-success hidden">
+                            <!-- Content will be populated by JavaScript -->
+                        </div>
+
+                        <div class="grid grid-3">
+                            <div style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;">
+                                <h3 style="font-weight: 600; color: #1f2937; margin-bottom: 0.5rem;">Data Records</h3>
+                                <p style="font-size: 2rem; font-weight: bold; color: #10b981;" id="totalRecords">0</p>
+                                <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.25rem;">Total entries</p>
+                            </div>
+                            <div style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;">
+                                <h3 style="font-weight: 600; color: #1f2937; margin-bottom: 0.5rem;">Counties</h3>
+                                <p style="font-size: 2rem; font-weight: bold; color: #3b82f6;" id="countiesCount">0</p>
+                                <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.25rem;">Regions covered</p>
+                            </div>
+                            <div style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;">
+                                <h3 style="font-weight: 600; color: #1f2937; margin-bottom: 0.5rem;">Last Update</h3>
+                                <p style="font-size: 2rem; font-weight: bold; color: #9333ea;" id="lastUpdateTime">--</p>
+                                <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.25rem;" id="lastUpdateDate">Never</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <!-- Shared layout script (must load before page-specific scripts) -->
+    <script src="js/common.js"></script>
+    <script src="js/data-management.js"></script>
+
+</body>
+</html>

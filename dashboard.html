@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kenya Aflatoxin Early Warning System</title>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Shared site styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <!-- Leaflet CSS and JS for mapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+</head>
+<body data-page="dashboard">
+
+    <!-- Shared header/nav/footer are injected by js/common.js -->
+    <div id="site-header"></div>
+    <div id="site-nav"></div>
+
+    <main>
+        <div class="container">
+            <div class="page-content">
+
+                <!-- ── FILTER PANEL (kept exactly as-is) ── -->
+                <div class="filter-panel">
+                    <div class="filter-header">
+                        <h3 style="font-size:1.125rem;font-weight:600;color:#065f46;">
+                            <i class="fas fa-filter"></i> Filter Data
+                        </h3>
+                    </div>
+                    <div id="advancedFilter" class="filter-content active">
+                        <div class="filter-grid">
+                            <div>
+                                <label class="form-label">Ward / Location Filter</label>
+                                <select id="countyFilter" class="form-select" onchange="applyFilters()">
+                                    <option value="all">All Wards</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="date-range-grid" style="margin-top:1rem;">
+                            <div>
+                                <label class="form-label">Start Date</label>
+                                <input type="date" id="startDate" class="form-input" value="2024-02-01">
+                            </div>
+                            <div class="date-separator"><i class="fas fa-arrow-right"></i></div>
+                            <div>
+                                <label class="form-label">End Date</label>
+                                <input type="date" id="endDate" class="form-input" value="2026-12-31">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;margin-top:1rem;flex-wrap:wrap;">
+                            <button class="btn btn-primary" onclick="applyFilters()">
+                                <i class="fas fa-check"></i> Apply Filters
+                            </button>
+                            <button class="btn btn-outline" onclick="resetFilters()">
+                                <i class="fas fa-undo"></i> Reset All
+                            </button>
+                            <button class="btn btn-secondary" onclick="downloadFilteredData()">
+                                <i class="fas fa-download"></i> Download Data
+                            </button>
+                        </div>
+                    </div>
+                    <div id="activeFilterInfo" class="filter-info hidden" style="margin-top:1rem;">
+                        <strong><i class="fas fa-info-circle"></i> Active Filters:</strong>
+                        <span id="activeFilterText"></span>
+                        <span style="margin-left:1rem;color:#059669;">
+                            <i class="fas fa-database"></i> <strong><span id="filteredRecordCount">0</span></strong> records
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ── SUMMARY STAT CARDS ── -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line" style="color:#10b981;"></i>
+                        Aflatoxin Risk Dashboard
+                    </h2>
+                    <div class="grid grid-3" style="margin-bottom:2rem;">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-label">Current Risk Level</div>
+                            <div class="stat-value" style="color:#f59e0b;" id="currentRiskLevel">—</div>
+                            <div class="stat-description" id="currentPeriod">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+                            <div class="stat-label">Peak Aflatoxin</div>
+                            <div class="stat-value" style="color:#ef4444;" id="peakAflatoxin">—</div>
+                            <div class="stat-description" id="peakPeriod">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-shield-alt"></i></div>
+                            <div class="stat-label">Safe Samples</div>
+                            <div class="stat-value" style="color:#10b981;" id="safeSamples">92.3%</div>
+                            <div class="stat-description" id="safeSamplesDesc">Below 10 ppb (4,052 samples)</div>
+                        </div>
+                    </div>
+
+                    <!-- ── ROW 1: Time-series (wide) + Pie (narrow) ── -->
+                    <div class="grid grid-2">
+                        <div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.2rem;color:#111827;">
+                                Aflatoxin Concentration Over Time &amp; 12-Month Projections
+                            </h3>
+                            <p style="color:#6b7280;font-size:0.8rem;margin-bottom:0.3rem;">
+                                Monthly field measurements (Feb 2024–Dec 2026). Hover any point for value and sample count (n).
+                            </p>
+                            <div style="display:inline-flex;align-items:center;gap:0.4rem;background:#f5f3ff;border-left:3px solid #7c3aed;padding:0.35rem 0.65rem;border-radius:0 0.4rem 0.4rem 0;font-size:0.75rem;color:#5b21b6;margin-bottom:0.75rem;">
+                                <i class="fas fa-calculator"></i>
+                                <span><strong>Forecast model:</strong> Exponential Weighted Mean (EWM &alpha;=0.3) × monthly seasonal indices from 2025–2026 field data</span>
+                            </div>
+                            <div class="chart-container" style="height:330px;">
+                                <canvas id="aflatoxinChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.2rem;color:#111827;">
+                                Risk Category Distribution
+                            </h3>
+                            <p style="color:#6b7280;font-size:0.8rem;margin-bottom:1rem;" id="riskPieCaption">All 4,052 individual samples by risk tier (Kenya 10 ppb safety threshold).</p>
+                            <div style="height:200px;position:relative;">
+                                <canvas id="riskPieChart"></canvas>
+                            </div>
+                            <div style="margin-top:0.9rem;display:flex;flex-direction:column;gap:0.35rem;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;background:#f0fdf4;border-radius:0.4rem;padding:0.35rem 0.7rem;">
+                                    <span style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#065f46;">
+                                        <span style="width:9px;height:9px;border-radius:50%;background:#10b981;display:inline-block;"></span>Safe (&lt;10 ppb)</span>
+                                    <strong style="color:#065f46;font-size:0.82rem;" id="legendSafePct">92.3%</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;background:#fef3c7;border-radius:0.4rem;padding:0.35rem 0.7rem;">
+                                    <span style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#92400e;">
+                                        <span style="width:9px;height:9px;border-radius:50%;background:#fbbf24;display:inline-block;"></span>Moderate (10–50 ppb)</span>
+                                    <strong style="color:#92400e;font-size:0.82rem;" id="legendModeratePct">4.8%</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;background:#fff7ed;border-radius:0.4rem;padding:0.35rem 0.7rem;">
+                                    <span style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#9a3412;">
+                                        <span style="width:9px;height:9px;border-radius:50%;background:#f97316;display:inline-block;"></span>High (50–150 ppb)</span>
+                                    <strong style="color:#9a3412;font-size:0.82rem;" id="legendHighPct">1.4%</strong>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;background:#fee2e2;border-radius:0.4rem;padding:0.35rem 0.7rem;">
+                                    <span style="display:flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#7f1d1d;">
+                                        <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;"></span>Critical (&gt;150 ppb)</span>
+                                    <strong style="color:#7f1d1d;font-size:0.82rem;" id="legendCriticalPct">1.5%</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── SPATIAL MAP ── -->
+                <div class="card" style="padding:0;overflow:hidden;border-radius:1rem;box-shadow:0 4px 24px rgba(0,0,0,0.09);">
+
+                    <!-- Map header -->
+                    <div style="padding:1.5rem 2rem 1.25rem;background:#fff;border-bottom:1px solid #f3f4f6;">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+                            <div>
+                                <h2 class="card-title" style="margin-bottom:0.3rem;">
+                                    <i class="fas fa-map-marked-alt" style="color:#10b981;"></i>
+                                    Aflatoxin Spatial Distribution — Kenya Ward-Level Field Surveillance
+                                </h2>
+                                <p style="color:#6b7280;font-size:0.84rem;margin:0;">
+                                    Measured concentrations (ppb) at <strong>89 surveyed wards</strong> across Kenya.
+                                    Circle <em>size</em> scales with concentration; <em>colour</em> shows risk tier.
+                                    Click any circle for full details.
+                                </p>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+                                <span style="display:flex;align-items:center;gap:0.35rem;background:#f0fdf4;border:1.5px solid #86efac;border-radius:999px;padding:0.25rem 0.85rem;font-size:0.73rem;font-weight:700;color:#065f46;">
+                                    <span style="width:9px;height:9px;border-radius:50%;background:#10b981;display:inline-block;"></span>Safe &lt;10 ppb
+                                </span>
+                                <span style="display:flex;align-items:center;gap:0.35rem;background:#fef3c7;border:1.5px solid #fde68a;border-radius:999px;padding:0.25rem 0.85rem;font-size:0.73rem;font-weight:700;color:#92400e;">
+                                    <span style="width:9px;height:9px;border-radius:50%;background:#fbbf24;display:inline-block;"></span>Moderate 10–50
+                                </span>
+                                <span style="display:flex;align-items:center;gap:0.35rem;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:999px;padding:0.25rem 0.85rem;font-size:0.73rem;font-weight:700;color:#9a3412;">
+                                    <span style="width:9px;height:9px;border-radius:50%;background:#f97316;display:inline-block;"></span>High 50–150
+                                </span>
+                                <span style="display:flex;align-items:center;gap:0.35rem;background:#fee2e2;border:1.5px solid #fca5a5;border-radius:999px;padding:0.25rem 0.85rem;font-size:0.73rem;font-weight:700;color:#7f1d1d;">
+                                    <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;"></span>Critical &gt;150
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaflet map -->
+                    <div id="map" style="height:600px;width:100%;"></div>
+
+                    <!-- Map footer counters -->
+                    <div style="padding:1.25rem 2rem;background:#f9fafb;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center;">
+                        <div>
+                            <div style="font-size:1.7rem;font-weight:800;color:#059669;" id="lowRiskCount">—</div>
+                            <div style="font-size:0.75rem;color:#6b7280;margin-top:0.15rem;">Safe wards (&lt;10 ppb)</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.7rem;font-weight:800;color:#d97706;" id="mediumRiskCount">—</div>
+                            <div style="font-size:0.75rem;color:#6b7280;margin-top:0.15rem;">Moderate (10–50 ppb)</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.7rem;font-weight:800;color:#ea580c;" id="highRiskCount">—</div>
+                            <div style="font-size:0.75rem;color:#6b7280;margin-top:0.15rem;">High (50–150 ppb)</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.7rem;font-weight:800;color:#dc2626;" id="critRiskCount">—</div>
+                            <div style="font-size:0.75rem;color:#6b7280;margin-top:0.15rem;">Critical (&gt;150 ppb)</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <!-- Shared layout script (must load before page-specific scripts) -->
+    <script src="js/common.js"></script>
+    <!-- Field data (edit these files to update dashboard figures — or let
+         analysis/process_data.R regenerate them automatically from uploads) -->
+    <script src="data/timeSeries.js"></script>
+    <script src="data/wardData.js"></script>
+    <script src="data/regionalData.js"></script>
+    <script src="data/riskDistribution.js"></script>
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

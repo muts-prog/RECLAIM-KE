@@ -1,0 +1,46 @@
+// Field measurement time series + forecast (Aflatoxin Early Warning System)
+const realTimeSeries = [
+            {"label":"Feb 2024","year":2024,"month":2,"aflatoxin":30.30,"count":27},
+            {"label":"Mar 2024","year":2024,"month":3,"aflatoxin":52.95,"count":69},
+            {"label":"Apr 2024","year":2024,"month":4,"aflatoxin":49.27,"count":3},
+            {"label":"May 2024","year":2024,"month":5,"aflatoxin":130.90,"count":1},
+            {"label":"Jan 2025","year":2025,"month":1,"aflatoxin":3.50,"count":84},
+            {"label":"Feb 2025","year":2025,"month":2,"aflatoxin":2.96,"count":95},
+            {"label":"Mar 2025","year":2025,"month":3,"aflatoxin":3.42,"count":68},
+            {"label":"Apr 2025","year":2025,"month":4,"aflatoxin":3.84,"count":65},
+            {"label":"May 2025","year":2025,"month":5,"aflatoxin":6.49,"count":378},
+            {"label":"Jun 2025","year":2025,"month":6,"aflatoxin":4.11,"count":288},
+            {"label":"Jul 2025","year":2025,"month":7,"aflatoxin":2.88,"count":285},
+            {"label":"Aug 2025","year":2025,"month":8,"aflatoxin":2.35,"count":225},
+            {"label":"Sep 2025","year":2025,"month":9,"aflatoxin":2.40,"count":379},
+            {"label":"Oct 2025","year":2025,"month":10,"aflatoxin":3.37,"count":224},
+            {"label":"Nov 2025","year":2025,"month":11,"aflatoxin":1.69,"count":355},
+            {"label":"Dec 2025","year":2025,"month":12,"aflatoxin":4.21,"count":347},
+            {"label":"Jan 2026","year":2026,"month":1,"aflatoxin":3.33,"count":314},
+            {"label":"Feb 2026","year":2026,"month":2,"aflatoxin":3.29,"count":140},
+            {"label":"Mar 2026","year":2026,"month":3,"aflatoxin":2.64,"count":94},
+            {"label":"Apr 2026","year":2026,"month":4,"aflatoxin":3.30,"count":102},
+            {"label":"May 2026","year":2026,"month":5,"aflatoxin":2.91,"count":71},
+            {"label":"Jun 2026","year":2026,"month":6,"aflatoxin":3.30,"count":27},
+            {"label":"Jul 2026","year":2026,"month":7,"aflatoxin":2.65,"count":74},
+            {"label":"Aug 2026","year":2026,"month":8,"aflatoxin":2.17,"count":48},
+            {"label":"Sep 2026","year":2026,"month":9,"aflatoxin":4.43,"count":71},
+            {"label":"Oct 2026","year":2026,"month":10,"aflatoxin":2.28,"count":84},
+            {"label":"Nov 2026","year":2026,"month":11,"aflatoxin":2.23,"count":40},
+            {"label":"Dec 2026","year":2026,"month":12,"aflatoxin":1.67,"count":94}
+        ];
+
+const predTimeSeries = [
+            {"label":"Jan 2027","year":2027,"month":1,"aflatoxin":2.64},
+            {"label":"Feb 2027","year":2027,"month":2,"aflatoxin":2.48},
+            {"label":"Mar 2027","year":2027,"month":3,"aflatoxin":2.40},
+            {"label":"Apr 2027","year":2027,"month":4,"aflatoxin":2.80},
+            {"label":"May 2027","year":2027,"month":5,"aflatoxin":3.83},
+            {"label":"Jun 2027","year":2027,"month":6,"aflatoxin":3.47},
+            {"label":"Jul 2027","year":2027,"month":7,"aflatoxin":2.73},
+            {"label":"Aug 2027","year":2027,"month":8,"aflatoxin":2.15},
+            {"label":"Sep 2027","year":2027,"month":9,"aflatoxin":2.98},
+            {"label":"Oct 2027","year":2027,"month":10,"aflatoxin":2.53},
+            {"label":"Nov 2027","year":2027,"month":11,"aflatoxin":1.70},
+            {"label":"Dec 2027","year":2027,"month":12,"aflatoxin":2.26}
+        ];
